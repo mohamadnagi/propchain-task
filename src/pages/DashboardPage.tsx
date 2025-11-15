@@ -1,19 +1,12 @@
 import React from 'react';
 import { User, Wallet, Heart, Search, TrendingUp, Star, Shield } from 'lucide-react';
 import { mockUser, mockMarketData } from '../data/mockData';
+import { useWallet } from '../hooks/useWallet';
 
-interface DashboardPageProps {
-  walletConnected: boolean;
-  onConnectWallet: () => void;
-}
-
-export const DashboardPage: React.FC<DashboardPageProps> = ({ 
-  walletConnected, 
-  onConnectWallet 
-}) => {
+export const DashboardPage: React.FC = () => {
+  const { address, isConnected, openModal, disconnect } = useWallet();
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50/30 to-blue-50/30 relative overflow-hidden">
-      {/* Background Elements */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_40%_20%,rgba(99,102,241,0.05),transparent_60%)]"></div>
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_80%,rgba(139,92,246,0.05),transparent_60%)]"></div>
       <div className="absolute top-0 left-0 w-full h-full bg-[linear-gradient(135deg,transparent_0%,rgba(59,130,246,0.02)_50%,transparent_100%)]"></div>
@@ -21,7 +14,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       <div className="absolute bottom-10 left-10 w-96 h-96 bg-gradient-to-tr from-purple-200/20 to-transparent rounded-full blur-3xl animate-pulse delay-1000"></div>
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
         <div className="mb-8 relative z-10">
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
             Dashboard
@@ -31,7 +23,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </p>
         </div>
 
-        {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 relative z-10">
           <div className="bg-white/90 backdrop-blur-sm p-6 rounded-xl shadow-xl border border-white/20 hover:shadow-2xl transition-all duration-300">
             <div className="flex items-center justify-between">
@@ -67,19 +58,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Wallet Status</p>
-                <p className={`text-sm font-semibold ${walletConnected ? 'text-emerald-600' : 'text-red-600'}`}>
-                  {walletConnected ? 'Connected' : 'Disconnected'}
+                <p className={`text-sm font-semibold ${isConnected ? 'text-emerald-600' : 'text-red-600'}`}>
+                  {isConnected ? 'Connected' : 'Disconnected'}
                 </p>
               </div>
-              <Wallet className={`w-8 h-8 ${walletConnected ? 'text-emerald-500' : 'text-gray-400'}`} />
+              <Wallet className={`w-8 h-8 ${isConnected ? 'text-emerald-500' : 'text-gray-400'}`} />
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 relative z-10">
-          {/* Main Content */}
           <div className="lg:col-span-2 space-y-8">
-            {/* Recent Activity */}
             <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-xl border border-white/20 p-6">
               <h3 className="text-xl font-semibold mb-6">Recent Activity</h3>
               <div className="space-y-4">
@@ -109,7 +98,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </div>
             </div>
 
-            {/* Saved Searches */}
             <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-xl border border-white/20 p-6">
               <h3 className="text-xl font-semibold mb-6">Saved Searches</h3>
               <div className="space-y-4">
@@ -136,21 +124,22 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </div>
           </div>
 
-          {/* Sidebar */}
           <div className="lg:col-span-1 space-y-8">
-            {/* Wallet Section */}
             <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-xl border border-white/20 p-6">
               <h3 className="text-xl font-semibold mb-6">Wallet Connection</h3>
-              {walletConnected ? (
+              {isConnected && address ? (
                 <div className="space-y-4">
                   <div className="flex items-center space-x-3">
                     <div className="w-3 h-3 bg-emerald-500 rounded-full"></div>
                     <span className="text-emerald-600 font-medium">Wallet Connected</span>
                   </div>
-                  <div className="text-sm text-gray-600 break-all bg-gray-50 p-3 rounded-lg">
-                    0x742d35cc6634C0532925a3b8D6aD8a7e15b2a9d1
+                  <div className="text-sm text-gray-600 break-all bg-gray-50 p-3 rounded-lg font-mono">
+                    {address}
                   </div>
-                  <button className="w-full border border-red-300 text-red-600 hover:bg-red-50 py-2 px-4 rounded-lg transition-colors">
+                  <button 
+                    onClick={disconnect}
+                    className="w-full border border-red-300 text-red-600 hover:bg-red-50 py-2 px-4 rounded-lg transition-colors"
+                  >
                     Disconnect Wallet
                   </button>
                 </div>
@@ -160,7 +149,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     <Wallet className="w-12 h-12 text-gray-400 mx-auto mb-3" />
                     <p className="text-gray-600 mb-4">Connect your wallet to access NFT properties and blockchain features.</p>
                     <button
-                      onClick={onConnectWallet}
+                      onClick={openModal}
                       className="w-full bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-700 hover:to-emerald-600 text-white py-3 px-4 rounded-lg font-semibold transition-all duration-300"
                     >
                       Connect Wallet
@@ -170,7 +159,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               )}
             </div>
 
-            {/* Quick Actions */}
             <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-xl border border-white/20 p-6">
               <h3 className="text-xl font-semibold mb-6">Quick Actions</h3>
               <div className="space-y-3">
@@ -189,7 +177,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </div>
             </div>
 
-            {/* Market Insights */}
             <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-xl border border-white/20 p-6">
               <h3 className="text-xl font-semibold mb-6">Market Insights</h3>
               <div className="space-y-4">
